@@ -1,7 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
-
 export const alt = "Next.js Favicon Generator - Tools Melvynx";
 export const size = {
   width: 1200,

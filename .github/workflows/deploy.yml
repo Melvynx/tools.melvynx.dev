@@ -1,0 +1,38 @@
+name: Deploy
+
+# Every push to main goes live on Cloudflare: the site is fully static (`output: "export"`).
+# CLOUDFLARE_API_TOKEN is a repository secret limited to Workers and their domains.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Deploy to Cloudflare
+        run: npx --yes cf@1.4.0 deploy out
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 3eb3623a08be565da5444463c39199c4
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
